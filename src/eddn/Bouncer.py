@@ -32,7 +32,7 @@ import hashlib
 import logging
 import requests
 import simplejson
-import urlparse
+import urllib.parse as urlparse
 import zlib
 from datetime import datetime
 from functools import wraps
@@ -186,14 +186,14 @@ def upload():
         # at least some kind of feedback for them to try to get pointed in
         # the correct direction.
         response.status = 400
-        logger.error("gzip error with %s: %s" % (get_remote_address(), exc.message))
-        return exc.message
+        logger.error("gzip error with %s: %s" % (get_remote_address(), str(exc)))
+        return str(exc)
 
     except MalformedUploadError as exc:
         # They probably sent an encoded POST, but got the key/val wrong.
         response.status = 400
-        logger.error("Error to %s: %s" % (get_remote_address(), exc.message))
-        return exc.message
+        logger.error("Error to %s: %s" % (get_remote_address(), str(exc)))
+        return str(exc)
 
     statsCollector.tally("inbound")
     return forward_message(message_body)

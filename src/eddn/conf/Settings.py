@@ -146,11 +146,11 @@ class _Settings(object):
     def loadFrom(self, fileName):
         f = open(fileName, 'r')
         conf = simplejson.load(f)
-        for key, value in conf.iteritems():
+        for key, value in conf.items():
             if key in dir(self):
                 self.__setattr__(key, value)
             else:
-                print "Ignoring unknown setting {0}".format(key)
+                print("Ignoring unknown setting {0}".format(key))
 
 Settings = _Settings()
 

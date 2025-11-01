@@ -108,9 +108,9 @@ class Relay(Thread):
 
         # Filters on topics or not...
         if Settings.RELAY_RECEIVE_ONLY_GATEWAY_EXTRA_JSON is True:
-            for schemaRef, schemaFile in Settings.GATEWAY_JSON_SCHEMAS.iteritems():
+            for schemaRef, schemaFile in Settings.GATEWAY_JSON_SCHEMAS.items():
                 receiver.setsockopt(zmq.SUBSCRIBE, schemaRef)
-            for schemaRef, schemaFile in Settings.RELAY_EXTRA_JSON_SCHEMAS.iteritems():
+            for schemaRef, schemaFile in Settings.RELAY_EXTRA_JSON_SCHEMAS.items():
                 receiver.setsockopt(zmq.SUBSCRIBE, schemaRef)
         else:
             receiver.setsockopt(zmq.SUBSCRIBE, '')

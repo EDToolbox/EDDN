@@ -159,7 +159,7 @@ def configure():
     for binding in Settings.GATEWAY_SENDER_BINDINGS:
         sender.bind(binding)
 
-    for schemaRef, schemaFile in Settings.GATEWAY_JSON_SCHEMAS.iteritems():
+    for schemaRef, schemaFile in Settings.GATEWAY_JSON_SCHEMAS.items():
         validator.addSchemaResource(schemaRef, resource_string('eddn.Gateway', schemaFile))
 
 
@@ -244,7 +244,7 @@ def parse_and_error_handle(data):
             ))
 
         except Exception as e:
-            print('Logging of "JSON parse failed" failed: %s' % (e.message))
+            print('Logging of "JSON parse failed" failed: %s' % (str(e)))
             pass
 
         response.status = 400
@@ -279,7 +279,7 @@ def parse_and_error_handle(data):
             ))
 
         except Exception as e:
-            print('Logging of Accepted request failed: %s' % (e.message))
+            print('Logging of Accepted request failed: %s' % (str(e)))
             pass
 
         return 'OK'
@@ -299,7 +299,7 @@ def parse_and_error_handle(data):
             ))
 
         except Exception as e:
-            print('Logging of Failed Validation failed: %s' % (e.message))
+            print('Logging of Failed Validation failed: %s' % (str(e)))
             pass
 
         response.status = 400
@@ -330,17 +330,17 @@ def upload():
             ))
 
         except Exception as e:
-            print('Logging of "gzip error" failed: %s' % (e.message))
+            print('Logging of "gzip error" failed: %s' % (str(e)))
             pass
 
-        return 'FAIL: zlib.error: ' + exc.message
+        return 'FAIL: zlib.error: ' + str(exc)
 
     except MalformedUploadError as exc:
         # They probably sent an encoded POST, but got the key/val wrong.
         response.status = 400
-        logger.error("MalformedUploadError from %s: %s" % (get_remote_address(), exc.message))
+        logger.error("MalformedUploadError from %s: %s" % (get_remote_address(), str(exc)))
 
-        return 'FAIL: Malformed Upload: ' + exc.message
+        return 'FAIL: Malformed Upload: ' + str(exc)
 
     statsCollector.tally("inbound")
     return parse_and_error_handle(message_body)

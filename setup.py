@@ -15,7 +15,7 @@ try:
     if mo:
         verstr = mo.group(1)
 except EnvironmentError:
-    print "unable to find version in %s" % (VERSIONFILE,)
+    print("unable to find version in %s" % (VERSIONFILE,))
     raise RuntimeError("if %s exists, it is required to be well-formed" % (VERSIONFILE,))
 
 # Read environment-specific settings
@@ -115,24 +115,24 @@ setup(
 
 def open_file_perms_recursive(dirname):
     """Open up file perms on the given directory and its contents."""
-    print 'open_file_perms_recursive: %s' % ( dirname )
+    print('open_file_perms_recursive: %s' % ( dirname ))
     names = os.listdir(dirname)
     for name in names:
         n = '%s/%s' % ( dirname, name )
-        print 'open_file_perms_recursive: %s' % ( n )
+        print('open_file_perms_recursive: %s' % ( n ))
         if (os.path.isdir(n)):
-            os.chmod(n, 0755)
+            os.chmod(n, 0o755)
             # Recurse
             open_file_perms_recursive(n)
          
         else:
-            os.chmod(n, 0644)
+            os.chmod(n, 0o644)
 
 # Ensure the systemd-required start files are in place
-print """
+print("""
 ******************************************************************************
 Ensuring start script and its config file are in place...
-"""
+""")
 old_cwd = os.getcwd()
 if not os.path.isdir(START_SCRIPT_BIN):
     # We're still using Python 2.7, so no pathlib
@@ -147,7 +147,7 @@ if not os.path.isdir(START_SCRIPT_BIN):
         os.chdir(pc)
 
     if not os.path.isdir(START_SCRIPT_BIN):
-        print "%s can't be created, aborting!!!" % (START_SCRIPT_BIN)
+        print("%s can't be created, aborting!!!" % (START_SCRIPT_BIN))
         exit(-1)
 
 os.chdir(old_cwd)
@@ -164,11 +164,11 @@ shutil.copy(
 )
 
 # Ensure the latest monitor files are in place
-old_umask = os.umask(022)
-print """
+old_umask = os.umask(0o022)
+print("""
 ******************************************************************************
 Ensuring %s exists...
-""" % ( SHARE_EDDN_FILES )
+""" % ( SHARE_EDDN_FILES ))
 old_cwd = os.getcwd()
 if not os.path.isdir(SHARE_EDDN_FILES):
     # We're still using Python 2.7, so no pathlib
@@ -183,14 +183,14 @@ if not os.path.isdir(SHARE_EDDN_FILES):
         os.chdir(pc)
 
     if not os.path.isdir(SHARE_EDDN_FILES):
-        print "%s can't be created, aborting!!!" % (SHARE_EDDN_FILES)
+        print("%s can't be created, aborting!!!" % (SHARE_EDDN_FILES))
         exit(-1)
 
 os.chdir(old_cwd)
-print """
+print("""
 ******************************************************************************
 Ensuring latest monitor files are in place...
-"""
+""")
 # Copy the monitor (Web page) files
 try:
     shutil.rmtree('%s/monitor' % ( SHARE_EDDN_FILES ))
@@ -203,10 +203,10 @@ shutil.copytree(
     # copy_function=shutil.copyfile,
 )
 # And a copy of the schemas too
-print """
+print("""
 ******************************************************************************
 Ensuring latest schema files are in place for web access...
-"""
+""")
 try:
     shutil.rmtree('%s/schemas' % ( SHARE_EDDN_FILES ))
 except OSError:
@@ -218,17 +218,17 @@ shutil.copytree(
     # copy_function=shutil.copyfile,
 )
 
-print """
+print("""
 ******************************************************************************
 Opening up permissions on monitor and schema files...
-"""
-os.chmod(SHARE_EDDN_FILES, 0755)
+""")
+os.chmod(SHARE_EDDN_FILES, 0o755)
 open_file_perms_recursive(SHARE_EDDN_FILES)
 
 # You still need to make an override config file
 if not os.path.isfile('%s/config.json' % ( SHARE_EDDN_FILES )):
     shutil.copy('docs/config-EXAMPLE.json', SHARE_EDDN_FILES)
-    print """
+    print("""
 ******************************************************************************
 There was no config.json file in place, so docs/config-EXAMPLE.json was
 copied into:
@@ -239,5 +239,5 @@ Please review, edit and rename this file to 'config.json' so that this
 software will actually work.
 See docs/Running-this-software.md for guidance.
 ******************************************************************************
-""" % ( SHARE_EDDN_FILES )
+""" % ( SHARE_EDDN_FILES ))
 os.umask(old_umask)
