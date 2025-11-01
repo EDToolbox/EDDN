@@ -1,0 +1,149 @@
+# EDDN Modern Development Environment
+version: '3.8'
+
+services:
+  # EDDN Gateway
+  gateway:
+    build:
+      context: .
+      target: development
+    ports:
+      - "8081:8081"
+    environment:
+      - EDDN_DEBUG=true
+      - EDDN_ENVIRONMENT=development
+      - EDDN_GATEWAY__HTTP_BIND_ADDRESS=0.0.0.0
+      - EDDN_GATEWAY__HTTP_PORT=8081
+    volumes:
+      - .:/app
+      - ./logs:/app/logs
+    depends_on:
+      - redis
+      - prometheus
+    networks:
+      - eddn
+    command: >
+      sh -c "python -m uvicorn src.eddn.modern_gateway:app 
+             --host 0.0.0.0 
+             --port 8081 
+             --reload 
+             --log-level debug"
+
+  # EDDN Relay
+  relay:
+    build:
+      context: .
+      target: development
+    ports:
+      - "9090:9090"
+    environment:
+      - EDDN_DEBUG=true
+      - EDDN_ENVIRONMENT=development
+      - EDDN_RELAY__HTTP_BIND_ADDRESS=0.0.0.0
+      - EDDN_RELAY__HTTP_PORT=9090
+    volumes:
+      - .:/app
+      - ./logs:/app/logs
+    depends_on:
+      - gateway
+      - redis
+    networks:
+      - eddn
+    command: >
+      sh -c "python -m uvicorn src.eddn.modern_relay:app 
+             --host 0.0.0.0 
+             --port 9090 
+             --reload 
+             --log-level debug"
+
+  # Redis for caching and session storage
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - eddn
+    command: redis-server --appendonly yes
+
+  # Prometheus for metrics
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - eddn
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+
+  # Grafana for dashboards
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana:/etc/grafana/provisioning
+    networks:
+      - eddn
+    depends_on:
+      - prometheus
+
+  # Database (MySQL)
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=eddn_root
+      - MYSQL_DATABASE=eddn
+      - MYSQL_USER=eddn
+      - MYSQL_PASSWORD=eddn_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - eddn
+
+  # Testing environment
+  test:
+    build:
+      context: .
+      target: development
+    volumes:
+      - .:/app
+    environment:
+      - EDDN_ENVIRONMENT=test
+      - PYTHONPATH=/app/src
+    networks:
+      - eddn
+    command: >
+      sh -c "python -m pytest tests/ 
+             --cov=src/eddn 
+             --cov-report=html 
+             --cov-report=term-missing 
+             -v"
+    depends_on:
+      - mysql
+      - redis
+
+volumes:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+  mysql_data:
+
+networks:
+  eddn:
+    driver: bridge

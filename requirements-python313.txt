@@ -1,0 +1,58 @@
+# EDDN Requirements for Python 3.13+
+# Updated to latest stable versions as of November 2025
+# Minimum Python version: 3.13
+
+# Core Dependencies
+fastapi==0.119.0              # Modern async web framework (replaces bottle)
+uvicorn[standard]==0.32.1     # ASGI server with uvloop support
+pydantic==2.12.3              # Data validation and settings management
+pydantic-settings==2.9.0      # Settings management with environment support
+
+# Async and Networking
+httpx==0.28.1                 # Modern async HTTP client (replaces requests)
+websockets==14.3.0            # WebSocket support for modern protocols
+pyzmq==27.0.0                 # ZeroMQ Python bindings (latest)
+aiofiles==24.1.0              # Async file operations
+
+# JSON and Data Processing
+orjson==3.10.12               # Ultra-fast JSON processing (replaces simplejson)
+jsonschema==4.23.0            # JSON schema validation (latest)
+python-dateutil==2.9.0       # Enhanced date/time handling
+strict-rfc3339==0.7           # RFC3339 date/time validation
+
+# Database
+mysql-connector-python==9.1.0 # MySQL connector (secure version)
+asyncpg==0.30.0               # Async PostgreSQL driver (future-proofing)
+
+# Compression and Encoding
+zstandard==0.24.0             # Modern compression (alternative to zlib)
+brotli==1.1.0                 # Brotli compression support
+
+# Security and Authentication
+cryptography==46.0.3          # Cryptographic operations
+passlib[bcrypt]==1.7.4        # Password hashing
+python-jose[cryptography]==3.3.0  # JWT token handling
+
+# Monitoring and Observability
+prometheus-client==0.21.1     # Metrics collection
+structlog==25.4.1             # Structured logging
+sentry-sdk[fastapi]==2.19.2   # Error tracking and monitoring
+
+# Development and Quality Tools
+black==25.4.2                 # Code formatting
+ruff==0.8.4                   # Fast linting and formatting
+mypy==1.15.2                  # Static type checking
+pytest==8.5.0                 # Testing framework
+pytest-asyncio==0.25.0        # Async testing support
+pytest-cov==6.0.0             # Coverage reporting
+bandit==2.1.0                 # Security linting
+safety==4.5.2                 # Dependency vulnerability scanning
+
+# Configuration and Environment
+python-dotenv==1.0.1          # Environment variable loading
+toml==0.10.2                  # TOML configuration support
+click==8.3.0                  # CLI framework
+
+# Optional Performance Enhancements
+uvloop==2.1.2                 # Fast event loop (Unix only)
+aioredis==2.1.1               # Async Redis client for caching
